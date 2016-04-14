@@ -2,7 +2,7 @@ Following the Sequence Diagrams for the receiving operation by AMQP receiver cli
 
 ## Receiver : settled mode
 
-In this scenario the AMQP receiver requests for the `snd-settle-mode` as `settled` on link attachment so it expects to receive messages with the settled flag to true from the internal AMQP sender. The sink bridge endpoint gets messages from the Kafka server using the internal Kafka Consumer and uses the internal AMQP sender to send them to the receiver. The operations sequence is the following :
+In this scenario the AMQP receiver requests for the `snd-settle-mode` as `settled` on link attachment so it expects to receive messages with the settled flag to `true` from the internal AMQP sender. The sink bridge endpoint gets messages from the Kafka server using the internal Kafka Consumer and uses the internal AMQP sender to send them to the receiver. The operations sequence is the following :
 
 * the Kafka Consumer poll for records from Kafka server
 * the Kafka Consumer executes immediately a commit on Kafka server in order to save the offset of records read
@@ -11,11 +11,11 @@ In this scenario the AMQP receiver requests for the `snd-settle-mode` as `settle
 In tha above sequence, if Kafka Consumer commit fails, messages aren't sent but on next poll they will be retrivied another time. Otherwise, if the sending operation fails and some messages aren't sent, they will be lost because Kafka Consumer has already committed the offset. 
 On the internal AMQP sender side, it sends messages and doesn't wait for any acknowledgment from receiver. We can consider it an AT MOST ONCE delivery.
 
-TBD
+Sequence diagram : TBD
 
 ## Receiver : unsettled mode
 
-In this scenario the AMQP receiver requests for the `snd-settle-mode` as `unsettled` on link attachment so it expects to receive messages with the settled flag to false from the internal AMQP sender in order to reply with a disposition message contains settled flat to true. The sink bridge endpoint gets messages from the Kafka server using the internal Kafka Consumer and uses the internal AMQP sender to send them to the receiver. The operations sequence is the following :
+In this scenario the AMQP receiver requests for the `snd-settle-mode` as `unsettled` on link attachment so it expects to receive messages with the settled flag to `false` from the internal AMQP sender in order to reply with a disposition message contains settled flat to `true`. The sink bridge endpoint gets messages from the Kafka server using the internal Kafka Consumer and uses the internal AMQP sender to send them to the receiver. The operations sequence is the following :
 
 * the Kafka Consumer poll for records from Kafka server
 * the above records are copied into an internal queue which is read by the AMQP sender in order to send messages
@@ -31,8 +31,8 @@ If receiver ack the message OUT OF ORDER we could have messages loss and it depe
 
 * Tracking the offset related to the settled (acked) message JUST BEFORE the first NOT settled yet. After that other messages could be acked. When the first unsettled message will be acked, the tracker jumps forward to the last offset JUST BEFORE the first NOT settled message : it will be the offset committed by the Kafka Consumer. In this solution it's possible that messages already settled after the first NOT settled yet will be redelivered. It means AT LEAST ONCE.
 
-TBD
+Sequence diagram : TBD
 
-## Sender : mixed mode
+## Receiver : mixed mode
 
 In this scenario the AMQP receiver specifies the `snd-settle-mode` as `mixed` so it can mix the above behavior for each single message.
