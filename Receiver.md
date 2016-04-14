@@ -11,7 +11,7 @@ In this scenario the AMQP receiver requests for the `snd-settle-mode` as `settle
 In tha above sequence, if Kafka Consumer commit fails, messages aren't sent but on next poll they will be retrivied another time. Otherwise, if the sending operation fails and some messages aren't sent, they will be lost because Kafka Consumer has already committed the offset. 
 On the internal AMQP sender side, it sends messages and doesn't wait for any acknowledgment from receiver. We can consider it an AT MOST ONCE delivery.
 
-Sequence diagram : TBD
+[[receiver_settled.png]]
 
 ## Receiver : unsettled mode
 
