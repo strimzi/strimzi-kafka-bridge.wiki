@@ -31,7 +31,7 @@ If receiver ack the message OUT OF ORDER we could have messages loss and it depe
 
 * Tracking the offset related to the settled (acked) message JUST BEFORE the first NOT settled yet. After that other messages could be acked. When the first unsettled message will be acked, the tracker jumps forward to the last offset JUST BEFORE the first NOT settled message : it will be the offset committed by the Kafka Consumer. In this solution it's possible that messages already settled after the first NOT settled yet will be redelivered. It means AT LEAST ONCE.
 
-Sequence diagram : TBD
+[[receiver_unsettled.png]]
 
 ## Receiver : mixed mode
 
