@@ -16,3 +16,10 @@ In this scenario the AMQP sender specifies the `snd-settle-mode` as `unsettled` 
 
 In this scenario the AMQP sender specifies the `snd-settle-mode` as `mixed` so it can mix the above behavior for each single message.
 The internal AMQP receiver link is configured as the "unsettled mode" with manual flow control due to different behavior for each message.
+
+## Sender : flow control
+
+The flow control related to the traffic from AMQP senders to Apache Kafka is handled in two different ways based on requested QoS :
+
+* AT MOST ONCE : AMQP senders send pre-settled messages and in that case the internal AMQP receiver uses _prefetch_ feature for granting credits to the sender. In this scenario, there is no acknowledgment from Kafka server so the throughput can be considered not a problem;
+* AT LEAST ONCE : AMQP senders send messages not already settled and in that case the internal AMQP receiver grants a number of credits (configurable). In this scenario, the internal endpoint needs to receive acknowledgment from Kafka server before sending flow message to the AMQP sender in order to grant new credits;
