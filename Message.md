@@ -10,6 +10,8 @@ The message converter is pluggable through the `message.convert` property inside
 
 The bridge provides a `DefaultMessageConverter` (as default) and pluggable `JsonMessageConverter` and `RawMessageConverter` converters.
 
+From a Kafka point of view all records (produced and consumed) are defined with a `String` for the key and a `byte[]` array for the value.
+
 ## DefaultMessageConverter
 
 It's the simplest converter which works in the following way.
