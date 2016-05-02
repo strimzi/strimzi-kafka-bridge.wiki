@@ -36,3 +36,10 @@ If receiver ack the message OUT OF ORDER we could have messages loss and it depe
 ## Receiver : mixed mode
 
 In this scenario the AMQP receiver specifies the `snd-settle-mode` as `mixed` so it can mix the above behavior for each single message.
+
+## Receiver : flow control
+
+The flow control related to the messages from Apache Kafka to AMQP receivers is handled in two ways :
+
+* the sink endpoint takes in account the credits granted by the AMQP reicever. If credits end, the sink endpoint _pauses_ the Kafka consumer to avoid reading other messages from the server. When the AMQP receiver grants new credits to the sink endpoint then it _resumes_ Kakfa consumer;
+* in order to avoid a lot of memory allocation for internal buffering from Kafka consumer to the internal AMQP sender (in the sink endpoint), a threadshold for that buffer is defined. When the buffer effective size exceeds this threashold, the sink endpoint _pauses_ Kafka consumer and _resumes_ it only when more space in the buffer is available;
