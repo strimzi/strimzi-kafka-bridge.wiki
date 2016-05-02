@@ -8,7 +8,7 @@ In order to translate AMQP messages between AMQP client and Apache Kafka, a `Mes
 
 The message converter is pluggable through the `message.convert` property inside the bridge configuration file (bridge.properties).
 
-The bridge provides a `DefaultMessageConverter` (as default) and a pluggable `JsonMessageConverter`.
+The bridge provides a `DefaultMessageConverter` (as default) and pluggable `JsonMessageConverter` and `RawMessageConverter` converters.
 
 ## DefaultMessageConverter
 
@@ -36,7 +36,7 @@ The converter generated a JSON document with following structure :
 
 * All main properties (messageId, to, subject, ...) are converted in a JSON map named _"properties"_ with property name/property value pairs;
 * All application properties are converted in a JSON map named _"applicationProperties"_ with property name/property value pairs;
-* All message annotations are converted in a JSON map named _"messageAnnotations"_ with annotation name/annotation value pairs;
+* All message annotations are converted in a JSON map named _"messageAnnotations"_ with annotation name/annotation value pairs. If _partition_ and _key_ are specified as message annotations, they are get in order to specify partition and key for topic destination in the Kafka record;
 * The body is encoded in a JSON map named _"body"_ with a _"type"_ field which specifies if it's AMQP value or raw data encoded and a _"section"_ field containing the body content. A raw data bytes section is Base64 encoded;
 
 From Kafka record to AMQP message.
@@ -77,3 +77,19 @@ Starting from the received JSON document fro Kafka record it produce an AMQP mes
 }
 
 ```
+
+## RawMessageConverter
+
+This converter doesn't apply any real conversion and works in the following way.
+
+From AMQP message to Kafka record :
+
+* If _partition_ and _key_ are specified as message annotations, they are get in order to specify partition and key for topic destination in the Kafka record;
+* The message is encoded as raw bytes in order to put them inside value of Kafka record;
+
+From Kafka record to AMQP message :
+
+* The message is decoded from raw bytes which represents the value inside the Kafka record;
+* The annotations related to _partition_, _offset_ and _key_ are filled;
+
+
