@@ -14,13 +14,13 @@ The bridge provides a `DefaultMessageConverter` (as default) and a pluggable `Js
 
 It's the simplest converter which works in the following way.
 
-From AMQP message to Kafka record :
+From AMQP message to Kafka record.
 
 * All properties, application properties, message annotations are lost. They are not encoded in any way in the Kafka record;
 * If _partition_ and _key_ are specified as message annotations, they are get in order to specify partition and key for topic destination in the Kafka record;
 * The AMQP body always handled as bytes and put inside the Kafka record value. The converter supports AMQP value and raw data/binary encoding;
 
-From Kafka record to AMQP message :
+From Kafka record to AMQP message.
 
 * No properties, application properties, message annotations are generated/filled;
 * Only _partition_, _offset_ and _key_ message annotations are filled from the Kafka record related information;
@@ -28,4 +28,52 @@ From Kafka record to AMQP message :
 
 ## JsonMessageConverter
 
-TBD
+This converter translates and brings all main AMQP message information/metadata/body in a JSON format and it works in the following way.
+
+From AMQP message to Kafka record.
+
+The converter generated a JSON document with following structure :
+
+* All main properties (messageId, to, subject, ...) are converted in a JSON map named _"properties"_ with property name/property value pairs;
+* All application properties are converted in a JSON map named _"applicationProperties"_ with property name/property value pairs;
+* All message annotations are converted in a JSON map named _"messageAnnotations"_ with annotation name/annotation value pairs;
+* The body is encoded in a JSON map named _"body"_ with a _"type"_ field which specifies if it's AMQP value or raw data encoded and a _"section"_ field containing the body content. A raw data bytes section is Base64 encoded;
+
+From Kafka record to AMQP message.
+
+Starting from the received JSON document fro Kafka record it produce an AMQP message in the following way :
+
+* All main properties (messageId, to, subject, ...) are filled from the corresponding JSON map named _"properties"_;
+* All application properties are filled from the corresponding JSOM map (if present) named _"applicationProperties"_;
+* All message annotations are filled from the corresponding JSON map (if present) named _"messageAnnotations"_. The annotations related to _partition_, _offset_ and _key_ will be always filled;
+* The body is encoded as AMQP value or raw data bytes as specified by the _"type"_ field of _"body"_ and the content is get from the _"section"_ field;
+
+```json
+{
+   "properties" : {
+      "to" : ...
+      "messageId" : ...
+      "subject" : ...
+      "replyTo" : ...
+      "correlationId" : ...
+   }
+   "applicationProperties" : {
+      "prop1" : ...
+      ...
+      "propN" : ...
+   }
+   "messageAnnotations" : {
+      "partition" : ...
+      "offset" : ...
+      "key" : ...
+      "ann1" : ...
+      ...
+      "annN" : ...
+   }
+   "body" : {
+      "type" : ...
+      "section" : ...
+   }
+}
+
+```
